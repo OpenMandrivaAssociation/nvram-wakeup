@@ -8,6 +8,7 @@ Group:		System/Base
 Source:		http://downloads.sourceforge.net/project/nvram-wakeup/nvram-wakup-%{version}.tar.gz
 Source1:	COPYING
 
+BuildRequires:	gettext
 BuildRequires:	make
 %description
 This is a (small) program  that can read and write  the WakeUp time in
@@ -27,6 +28,8 @@ BEEN WARNED.
 
 %prep
 %setup -q -n nvram-wakup-%{version}
+# msgfmt rejects a catalog with no charset, and the strings are Latin-1.
+perl -MEncode -e 'open my $in, "<:raw", "guess-helper.po" or die $!; my $s = decode("ISO-8859-1", do { local $/; <$in> }); close $in; $s = qq{msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n} . $s; open my $out, ">:raw", "guess-helper.po" or die $!; print $out encode("UTF-8", $s);'
 
 %build
 %make
